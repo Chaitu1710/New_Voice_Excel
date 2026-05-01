@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Khedut Bill Entry — Agri Shop Voice Billing</title>
+<!-- SheetJS for Excel export -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<!-- App Stylesheet -->
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="bar">
+  <span class="bar-logo">🌾</span>
+  <div>
+    <div class="bar-title">Khedut Bill Entry</div>
+    <div class="bar-sub">Voice + Manual · Exact Excel Format</div>
+  </div>
+  <div class="bar-date" id="topDate"></div>
+  <div class="tabs">
+    <button class="tab on" onclick="showPg('entry',this)">📝 Entry</button>
+    <button class="tab" onclick="showPg('tests',this)">🧪 Test Cases</button>
+  </div>
+</div>
+
+<!-- ████ ENTRY PAGE ████ -->
+<div id="pg-entry" class="pg on">
+<div class="split">
+
+  <!-- LEFT -->
+  <div class="left">
+
+    <!-- MIC -->
+    <div class="card">
+      <div class="card-title">🎙️ Voice Entry</div>
+      <div class="mic-center">
+        <button class="mic-btn" id="micBtn" onclick="toggleMic()">🎤</button>
+        <div class="mic-lbl" id="micLbl">Press to Start Speaking</div>
+        <div class="mic-hint" id="micHint">Press again when done</div>
+      </div>
+      <div class="heard-box">
+        <span class="heard-lbl">Heard</span>
+        <span class="heard-txt empty" id="heardTxt">Nothing yet…</span>
+      </div>
+      <div class="sbar idle" id="sbar"><div class="sdot"></div><span id="sbartxt">Ready</span></div>
+      <div class="tips">
+        <strong>Any order, any language:</strong><br>
+        <code>309 bajri 45 8920</code><br>
+        <code>bajri 309 45 8920</code><br>
+        <code>309 bajri 45 8920 wheat 120 15000</code><br>
+        <code>arenda 309 157 rupiya 8920</code><br>
+        <code>568 arenda 1116 62470 bajri 643 13325</code><br>
+        <strong>Crops:</strong> bajri · arenda · wheat · raydo · gavar · juvar · vari · chana · mag · vepar
+      </div>
+    </div>
+
+    <!-- MANUAL -->
+    <div class="card">
+      <div class="card-title">✏️ Manual Entry</div>
+      <div class="fg">
+        <div class="f"><label>Bill No</label><input type="text" id="mBill" placeholder="309"></div>
+        <div class="f"><label>Crop</label>
+          <select id="mCrop">
+            <option>BAJRI</option><option>ARENDA</option><option>WHEAT</option>
+            <option>RAYDO</option><option>GAVAR</option><option>JUVAR</option>
+            <option>VARI</option><option>CHANA</option><option>MAG</option><option>VEPAR</option>
+          </select>
+        </div>
+        <div class="f"><label>Weight (kg)</label><input type="number" id="mWt" placeholder="45.5" step="0.1"></div>
+        <div class="f"><label>Total (₹)</label><input type="number" id="mTot" placeholder="8920"></div>
+      </div>
+      <button class="btn btn-g" onclick="addManual()">+ Add Entry</button>
+    </div>
+
+    <!-- ACTIONS -->
+    <div class="card">
+      <div class="card-title">💾 Save & Export</div>
+      <p style="font-size:.69rem;color:var(--t3);margin-bottom:8px">One tab per date · exact original column format · SUM formulas</p>
+      <button class="btn btn-b" onclick="openDl()" style="margin-bottom:6px">📥 Choose Dates &amp; Download Excel</button>
+      <button class="btn btn-r" onclick="clearToday()">🗑 Clear Today's Entries</button>
+    </div>
+
+  </div><!-- /left -->
+
+  <!-- RIGHT — live excel preview -->
+  <div class="right">
+    <div class="rh">
+      <div>
+        <h2 id="pvTitle">Today's Sheet Preview</h2>
+        <div class="rsub">Click any cell to edit · Each crop column is independent</div>
+      </div>
+      <div class="rbtn">
+        <button class="sm sm-o" onclick="openDl()">📥 Download</button>
+      </div>
+    </div>
+    <div class="xwrap"><div class="xscroll" id="xprev"></div></div>
+  </div>
+
+</div>
+</div><!-- /entry page -->
+
+<!-- ████ TEST CASES PAGE ████ -->
+<div id="pg-tests" class="pg">
+<div class="tc-page">
+
+  <!-- HOW TO RUN -->
+  <div class="how-box">
+    <h3>🚀 How to Run This App — Step by Step</h3>
+    <ol class="steps">
+      <li><span class="sn">1</span>Save this file on the Desktop (or anywhere). Double-click it — it opens in Google Chrome. No installation needed.</li>
+      <li><span class="sn">2</span>Chrome may ask for microphone permission when you first press the mic. Click <strong>Allow</strong>.</li>
+      <li><span class="sn">3</span>Today's date is set automatically. You don't need to do anything for the date.</li>
+      <li><span class="sn">4</span>Press the big green <strong>🎤 mic button</strong>. It turns red — now it is listening.</li>
+      <li><span class="sn">5</span>Speak the bill clearly: crop name + bill number + weight + total. Any order works.</li>
+      <li><span class="sn">6</span>Press the red button to stop speaking. The app immediately <strong>speaks back</strong> what it heard (audio).</li>
+      <li><span class="sn">7</span>A popup appears showing every field it parsed. <strong>Red fields = uncertain</strong> — check those carefully.</li>
+      <li><span class="sn">8</span>Fix any wrong field directly in the popup, then press <strong>✓ Yes, Save</strong>.</li>
+      <li><span class="sn">9</span>The entry appears in the correct crop column on the right side — exactly like the Excel file.</li>
+      <li><span class="sn">10</span>For the next bill — repeat from Step 4. You can do this as many times as needed throughout the day.</li>
+      <li><span class="sn">11</span>To fix an entry later — click any cell in the right side preview and type the correction directly.</li>
+      <li><span class="sn">12</span>End of day: Click <strong>📥 Download Excel</strong> on the left. Select which dates to include. Download the file.</li>
+      <li><span class="sn">13</span>All data is saved permanently in the browser — open the app tomorrow and everything is still there.</li>
+      <li><span class="sn">14</span>Click the <strong>🧪 Test Cases</strong> tab (above) to test voice with sample inputs before use in the shop.</li>
+    </ol>
+  </div>
+
+  <!-- SECTION A -->
+  <div class="tc-sec">
+    <div class="tc-sh">✅ Section A — Basic Single Crop Bills (test these first)</div>
+
+    <div class="tc">
+      <span class="tcn">1</span>
+      <div class="tc-body">
+        <div class="lbl">Bill number first, single crop</div>
+        <code class="tc-say">"309 bajri 45 8920"</code>
+        <div class="tc-exp">Expected → Bill 309 in BAJRI column · 45 kg · ₹8920</div>
+        <button class="tc-btn" onclick="testV('309 bajri 45 8920')">▶ Simulate</button>
+      </div>
+    </div>
+
+    <div class="tc">
+      <span class="tcn">2</span>
+      <div class="tc-body">
+        <div class="lbl">Crop name first, bill after</div>
+        <code class="tc-say">"bajri 309 45 8920"</code>
+        <div class="tc-exp">Expected → Bill 309 in BAJRI column · 45 kg · ₹8920</div>
+        <button class="tc-btn" onclick="testV('bajri 309 45 8920')">▶ Simulate</button>
+      </div>
+    </div>
+
+    <div class="tc">
+      <span class="tcn">3</span>
+      <div class="tc-body">
+        <div class="lbl">Arenda crop</div>
+        <code class="tc-say">"arenda 309 157.7 8920"</code>
+        <div class="tc-exp">Expected → Bill 309 in ARENDA column · 157.7 kg · ₹8920</div>
+        <button class="tc-btn" onclick="testV('arenda 309 157.7 8920')">▶ Simulate</button>
+      </div>
+    </div>
+
+    <div class="tc">
+      <span class="tcn">4</span>
+      <div class="tc-body">
+        <div class="lbl">Wheat crop</div>
+        <code class="tc-say">"wheat 306 450 11660"</code>
+        <div class="tc-exp">Expected → Bill 306 in WHEAT column · 450 kg · ₹11660</div>
+        <button class="tc-btn" onclick="testV('wheat 306 450 11660')">▶ Simulate</button>
+      </div>
+    </div>
+
+    <div class="tc">
+      <span class="tcn">5</span>
+      <div class="tc-body">
+        <div class="lbl">Vari crop</div>
+        <code class="tc-say">"vari 322 49 3044"</code>
+        <div class="tc-exp">Expected → Bill 322 in VARI column · 49 kg · ₹3044</div>
+        <button class="tc-btn" onclick="testV('vari 322 49 3044')">▶ Simulate</button>
+      </div>
+    </div>
+
+    <div class="tc">
+      <span class="tcn">6</span>
+      <div class="tc-body">
+        <div class="lbl">Juvar crop</div>
+        <code class="tc-say">"juvar 380 1321 67450"</code>
+        <div class="tc-exp">Expected → Bill 380 in JUVAR column · 1321 kg · ₹67450</div>
+        <button class="tc-btn" onclick="testV('juvar 380 1321 67450')">▶ Simulate</button>
+      </div>
+    </div>
+
+    <div class="tc">
+      <span class="tcn">7</span>
+      <div class="tc-body">
+        <div class="lbl">Chana crop (goes in special rows 20–24)</div>
+        <code class="tc-say">"chana 341 192 10980"</code>
+        <div class="tc-exp">Expected → Bill 341 in CHANA section (rows 20–24) · 192 kg · ₹10980</div>
+        <button class="tc-btn" onclick="testV('chana 341 192 10980')">▶ Simulate</button>
+      </div>
+    </div>
+
+    <div class="tc">
+      <span class="tcn">8</span>
+      <div class="tc-body">
+        <div class="lbl">Gavar crop</div>
+        <code class="tc-say">"gavar 447 156 7330"</code>
+        <div class="tc-exp">Expected → Bill 447 in GAVAR column · 156 kg · ₹7330</div>
+        <button class="tc-btn" onclick="testV('gavar 447 156 7330')">▶ Simulate</button>
+      </div>
+    </div>
+
+    <div class="tc">
+      <span class="tcn">9</span>
+      <div class="tc-body">
+        <div class="lbl">Raydo crop</div>
+        <code class="tc-say">"raydo 559 594 33300"</code>
+        <div class="tc-exp">Expected → Bill 559 in RAYDO column · 594 kg · ₹33300</div>
+        <button class="tc-btn" onclick="testV('raydo 559 594 33300')">▶ Simulate</button>
+      </div>
+    </div>
+
+    <div class="tc">
+      <span class="tcn">10</span>
+      <div class="tc-body">
+        <div class="lbl">Vepar entry</div>
+        <code class="tc-say">"vepar 321 279 13310"</code>
+        <div class="tc-exp">Expected → Bill 321 in VEPAR GHER column · 279 kg · ₹13310</div>
+        <button class="tc-btn" onclick="testV('vepar 321 279 13310')">▶ Simulate</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION B -->
+  <div class="tc-sec">
+    <div class="tc-sh">🔄 Section B — Multi-Crop Single Bill (very common in shop)</div>
+
+    <div class="tc">
+      <span class="tcn">11</span>
+      <div class="tc-body">
+        <div class="lbl">2 crops, bill first</div>
+        <code class="tc-say">"309 bajri 45 8920 wheat 120 15000"</code>
+        <div class="tc-exp">Expected → Bill 309 in BAJRI column (45kg ₹8920) AND in WHEAT column (120kg ₹15000) — two independent entries</div>
+        <button class="tc-btn" onclick="testV('309 bajri 45 8920 wheat 120 15000')">▶ Simulate</button>
+      </div>
+    </div>
+
+    <div class="tc">
+      <span class="tcn">12</span>
+      <div class="tc-body">
+        <div class="lbl">2 crops, crop first</div>
+        <code class="tc-say">"bajri 309 45 8920 arenda 309 157 8920"</code>
+        <div class="tc-exp">Expected → Bill 309 in BAJRI AND in ARENDA — same bill number, different columns</div>
+        <button class="tc-btn" onclick="testV('bajri 309 45 8920 arenda 309 157 8920')">▶ Simulate</button>
+      </div>
+    </div>
+
+    <div class="tc">
+      <span class="tcn">13</span>
+      <div class="tc-body">
+        <div class="lbl">3 crops, real data from 18.7.24 — bill 568</div>
+        <code class="tc-say">"568 arenda 1116 62470 bajri 643 13325 wheat 2950 73510"</code>
+        <div class="tc-exp">Expected → Bill 568 in ARENDA (1116kg ₹62470) + BAJRI (643kg ₹13325) + WHEAT (2950kg ₹73510)</div>
+        <button class="tc-btn" onclick="testV('568 arenda 1116 62470 bajri 643 13325 wheat 2950 73510')">▶ Simulate</button>
+      </div>
+    </div>
+
+    <div class="tc">
+      <span class="tcn">14</span>
+      <div class="tc-body">
+        <div class="lbl">Bill also in chana section</div>
+        <code class="tc-say">"bajri 401 210 12330 chana 401 210 12330"</code>
+        <div class="tc-exp">Expected → Bill 401 in BAJRI column AND also in CHANA section rows 20–24</div>
+        <button class="tc-btn" onclick="testV('bajri 401 210 12330 chana 401 210 12330')">▶ Simulate</button>
+      </div>
+    </div>
+
+    <div class="tc">
+      <span class="tcn">15</span>
+      <div class="tc-body">
+        <div class="lbl">5 crops single bill — extreme case</div>
+        <code class="tc-say">"568 arenda 1116 62470 bajri 643 13325 wheat 2950 73510 gavar 93 4545 vari 87 5060"</code>
+        <div class="tc-exp">Expected → Bill 568 across 5 crop columns — all independent</div>
+        <button class="tc-btn" onclick="testV('568 arenda 1116 62470 bajri 643 13325 wheat 2950 73510 gavar 93 4545 vari 87 5060')">▶ Simulate</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION C -->
+  <div class="tc-sec">
+    <div class="tc-sh">🌐 Section C — Language Mix (Gujarati + Hindi + English)</div>
+
+    <div class="tc">
+      <span class="tcn">16</span>
+      <div class="tc-body">
+        <div class="lbl">Gujarati "rupiya" for total</div>
+        <code class="tc-say">"arenda 309 157 rupiya 8920"</code>
+        <div class="tc-exp">Expected → Bill 309 ARENDA · 157 kg · ₹8920</div>
+        <button class="tc-btn" onclick="testV('arenda 309 157 rupiya 8920')">▶ Simulate</button>
+      </div>
+    </div>
+
+    <div class="tc">
+      <span class="tcn">17</span>
+      <div class="tc-body">
+        <div class="lbl">Hindi "gehu" for wheat</div>
+        <code class="tc-say">"gehu 306 450 11660"</code>
+        <div class="tc-exp">Expected → Bill 306 in WHEAT column · 450 kg · ₹11660</div>
+        <button class="tc-btn" onclick="testV('gehu 306 450 11660')">▶ Simulate</button>
+      </div>
+    </div>
+
+    <div class="tc">
+      <span class="tcn">18</span>
+      <div class="tc-body">
+        <div class="lbl">Hindi "jowar" for juvar</div>
+        <code class="tc-say">"jowar 380 1321 67450"</code>
+        <div class="tc-exp">Expected → Bill 380 in JUVAR column · 1321 kg · ₹67450</div>
+        <button class="tc-btn" onclick="testV('jowar 380 1321 67450')">▶ Simulate</button>
+      </div>
+    </div>
+
+    <div class="tc">
+      <span class="tcn">19</span>
+      <div class="tc-body">
+        <div class="lbl">Hindi "moong" for mag</div>
+        <code class="tc-say">"moong 348 218 12510"</code>
+        <div class="tc-exp">Expected → Bill 348 in MAG/GAVAR column · 218 kg · ₹12510</div>
+        <button class="tc-btn" onclick="testV('moong 348 218 12510')">▶ Simulate</button>
+      </div>
+    </div>
+
+    <div class="tc">
+      <span class="tcn">20</span>
+      <div class="tc-body">
+        <div class="lbl">With "bill number" spoken</div>
+        <code class="tc-say">"bill number 509 bajri 45 total 8920"</code>
+        <div class="tc-exp">Expected → Bill 509 in BAJRI · 45 kg · ₹8920</div>
+        <button class="tc-btn" onclick="testV('bill number 509 bajri 45 total 8920')">▶ Simulate</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION D -->
+  <div class="tc-sec">
+    <div class="tc-sh">⚠️ Section D — Noisy Shop / Edge Cases</div>
+
+    <div class="tc">
+      <span class="tcn">21</span>
+      <div class="tc-body">
+        <div class="lbl">No weight — only total known</div>
+        <code class="tc-say">"bajri 309 8920"</code>
+        <div class="tc-exp">Expected → Weight field shows RED (uncertain). Father fills weight manually in popup before saving.</div>
+        <button class="tc-btn" onclick="testV('bajri 309 8920')">▶ Simulate</button>
+      </div>
+    </div>
+
+    <div class="tc">
+      <span class="tcn">22</span>
+      <div class="tc-body">
+        <div class="lbl">Large numbers — big bill</div>
+        <code class="tc-say">"arenda 518 2399 144660"</code>
+        <div class="tc-exp">Expected → Bill 518 ARENDA · 2399 kg · ₹1,44,660</div>
+        <button class="tc-btn" onclick="testV('arenda 518 2399 144660')">▶ Simulate</button>
+      </div>
+    </div>
+
+    <div class="tc">
+      <span class="tcn">23</span>
+      <div class="tc-body">
+        <div class="lbl">Decimal weight</div>
+        <code class="tc-say">"bajri 289 325.6 7290"</code>
+        <div class="tc-exp">Expected → Bill 289 BAJRI · 325.6 kg · ₹7290</div>
+        <button class="tc-btn" onclick="testV('bajri 289 325.6 7290')">▶ Simulate</button>
+      </div>
+    </div>
+
+    <div class="tc">
+      <span class="tcn">24</span>
+      <div class="tc-body">
+        <div class="lbl">Manually entering special bill format (321/R, B466, 444-b)</div>
+        <code class="tc-say">Use Manual Entry form — type "321/R" in Bill No field, select RAYDO crop</code>
+        <div class="tc-exp">Expected → Bill 321/R in RAYDO column. Special bill formats always use manual entry.</div>
+      </div>
+    </div>
+
+    <div class="tc">
+      <span class="tcn">25</span>
+      <div class="tc-body">
+        <div class="lbl">Same bill number in BAJRI and WHEAT — no row alignment</div>
+        <code class="tc-say">"313 bajri 83.8 1878 wheat 1199.6 29592"</code>
+        <div class="tc-exp">Expected → Bill 313 in BAJRI at its own position (row 21) AND in WHEAT at its own position (row 3). Columns are 100% independent.</div>
+        <button class="tc-btn" onclick="testV('313 bajri 83.8 1878 wheat 1199.6 29592')">▶ Simulate</button>
+      </div>
+    </div>
+
+    <div class="tc">
+      <span class="tcn">26</span>
+      <div class="tc-body">
+        <div class="lbl">If system does not understand — confirmation popup shows red fields</div>
+        <code class="tc-say">Speak an unclear sentence. Check that red fields appear and can be edited in popup before saving.</code>
+        <div class="tc-exp">Nothing saves without father pressing ✓ Yes. Cancel returns to fresh state.</div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+</div><!-- /tests page -->
+
+<!-- CONFIRM OVERLAY -->
+<div class="ov" id="confOv">
+  <div class="ovb">
+    <h2>✅ Confirm Entry</h2>
+    <p style="font-size:.72rem;color:var(--t3);margin-top:2px">Red fields = uncertain — edit before saving</p>
+    <div class="raw-box" id="confRaw"></div>
+    <div class="cev" id="confEntries"></div>
+    <div class="ovbtns">
+      <button class="byes" onclick="doSave()">✓ Yes, Save</button>
+      <button class="bno"  onclick="doCancel()">✗ Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- DOWNLOAD OVERLAY -->
+<div class="ov" id="dlOv">
+  <div class="ovb">
+    <h2>📥 Download Excel</h2>
+    <p style="font-size:.72rem;color:var(--t3);margin-top:4px">Select which dates to include — one tab per date</p>
+    <div style="display:flex;gap:7px;margin:9px 0 4px">
+      <button class="sm sm-g" onclick="selAll(1)">Select All</button>
+      <button class="sm sm-o" onclick="selAll(0)">None</button>
+    </div>
+    <div class="dl-list" id="dlList"></div>
+    <div class="ovbtns" style="margin-top:11px">
+      <button class="byes" onclick="doDownload()">📥 Download</button>
+      <button class="bno"  onclick="closeDl()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- App Logic -->
+<script src="js/app.js"></script>
+</body>
+</html>
